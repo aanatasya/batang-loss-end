@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kamera Keterangan P1 U1</title>
+  <style>
+    :root {
+      --bg: #eef3ef;
+      --card: #ffffff;
+      --accent: #6c8c74;
+      --accent-dark: #4f6b56;
+      --text: #1f2922;
+      --muted: #5d6b60;
+      --border: #d5dfd7;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    h1 {
+      font-size: 1.05rem;
+      margin: 0 0 10px 0;
+      color: var(--accent-dark);
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    input[type="text"], input[type="number"], input[type="time"] {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #f9fbf9;
+    }
+
+    input:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .tray-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:active { background: var(--accent-dark); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px dashed var(--accent);
+      color: var(--accent-dark);
+      width: 100%;
+      padding: 9px;
+      font-size: 0.88rem;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .camera-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #111;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .overlay-preview {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(0, 0, 0, 0.58);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      pointer-events: none;
+      white-space: pre-line;
+      backdrop-filter: blur(2px);
+    }
+
+    .camera-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-switch {
+      background: #e4ebe5;
+      color: var(--text);
+      padding: 11px 12px;
+    }
+
+    .status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shot {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      background: #fafcfa;
+    }
+
+    .shot img {
+      width: 68px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .shot-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .shot-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+
+    .shot-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: pre-line;
+    }
+
+    .btn-dl {
+      display: inline-block;
+      margin-top: 6px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <h1>Keterangan Foto</h1>
+      <div class="row-3">
+        <div>
+          <label for="labelP">Input</label>
+          <input id="labelP" type="text" value="P1" />
+        </div>
+        <div>
+          <label for="labelU">Input</label>
+          <input id="labelU" type="text" value="U1" />
+        </div>
+        <div>
+          <label for="jamInput">Jam</label>
+          <input id="jamInput" type="time" value="09:00" />
+        </div>
+      </div>
+
+      <div id="trayList"></div>
+      <button type="button" class="btn btn-outline" id="addTrayBtn">+ Tambah Tray</button>
+    </div>
+
+    <div class="card">
+      <div class="camera-box">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="overlay-preview" id="overlayText"></div>
+      </div>
+
+      <div class="camera-controls">
+        <button type="button" class="btn btn-primary" id="captureBtn">Ambil Foto</button>
+        <button type="button" class="btn btn-switch" id="switchBtn" title="Ganti Kamera">↻</button>
+      </div>
+
+      <input type="file" id="fallbackInput" accept="image/*" capture="environment" style="display:none;" />
+      <button type="button" class="btn btn-outline" id="fallbackBtn" style="margin-top:8px;">
+        Foto / Pilih dari Kamera HP (Cadangan)
+      </button>
+
+      <div class="status" id="status">Menyiapkan kamera...</div>
+    </div>
+
+    <div class="card" id="galleryCard" style="display:none;">
+      <h1>Hasil Foto</h1>
+      <div class="gallery" id="gallery"></div>
+    </div>
+  </div>
+
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <script>
+    const labelP = document.getElementById('labelP');
+    const labelU = document.getElementById('labelU');
+    const jamInput = document.getElementById('jamInput');
+    const trayList = document.getElementById('trayList');
+    const addTrayBtn = document.getElementById('addTrayBtn');
+    const overlayText = document.getElementById('overlayText');
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const captureBtn = document.getElementById('captureBtn');
+    const switchBtn = document.getElementById('switchBtn');
+    const fallbackInput = document.getElementById('fallbackInput');
+    const fallbackBtn = document.getElementById('fallbackBtn');
+    const statusEl = document.getElementById('status');
+    const galleryCard = document.getElementById('galleryCard');
+    const gallery = document.getElementById('gallery');
+
+    let facingMode = 'environment';
+    let stream = null;
+    let trays = [
+      { name: 'Tray 1', btg: 2 },
+      { name: 'Tray 2', btg: 4 }
+    ];
+
+    function formatJam(val) {
+      return val ? val.replace(':', '.') : '00.00';
+    }
+
+    function getStampLines() {
+      const pVal = labelP.value.trim();
+      const uVal = labelU.value.trim();
+      const head = `${[pVal, uVal].filter(Boolean).join(' ')} (${formatJam(jamInput.value)})`.trim();
+      const lines = [head];
+      trays.forEach(t => {
+        lines.push(`${t.name} / ${t.btg === '' ? 0 : t.btg} Btg`);
+      });
+      return lines;
+    }
+
+    function updateOverlay() {
+      overlayText.textContent = getStampLines().join('\n');
+    }
+
+    function renderTrays() {
+      trayList.innerHTML = '';
+      trays.forEach((tray, idx) => {
+        const div = document.createElement('div');
+        div.className = 'tray-item';
+        div.innerHTML = `
+          <div>
+            <label>Nama</label>
+            <input type="text" value="${tray.name}" data-idx="${idx}" data-field="name" />
+          </div>
+          <div>
+            <label>Jumlah (Btg)</label>
+            <input type="number" inputmode="numeric" value="${tray.btg}" data-idx="${idx}" data-field="btg" />
+          </div>
+          <button type="button" class="btn btn-danger" data-del="${idx}" title="Hapus">✕</button>
+        `;
+        trayList.appendChild(div);
+      });
+      updateOverlay();
+    }
+
+    trayList.addEventListener('input', (e) => {
+      const idx = e.target.dataset.idx;
+      const field = e.target.dataset.field;
+      if (idx !== undefined && field) {
+        trays[idx][field] = e.target.value;
+        updateOverlay();
+      }
+    });
+
+    trayList.addEventListener('click', (e) => {
+      const del = e.target.dataset.del;
+      if (del !== undefined) {
+        trays.splice(Number(del), 1);
+        renderTrays();
+      }
+    });
+
+    addTrayBtn.addEventListener('click', () => {
+      trays.push({ name: `Tray ${trays.length + 1}`, btg: 0 });
+      renderTrays();
+    });
+
+    [labelP, labelU, jamInput].forEach(el => el.addEventListener('input', updateOverlay));
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      if (typeof ctx.roundRect === 'function') {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        return;
+      }
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function saveStampedImage(source, srcW, srcH) {
+      canvas.width = srcW;
+      canvas.height = srcH;
+      const ctx = canvas.getContext('2d');
+
+      ctx.drawImage(source, 0, 0, srcW, srcH);
+
+      const lines = getStampLines();
+      const fontSize = Math.max(22, Math.round(srcW * 0.038));
+      const lineHeight = fontSize * 1.38;
+      const padX = Math.round(fontSize * 0.7);
+      const padY = Math.round(fontSize * 0.55);
+
+      ctx.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
+      let maxTextWidth = 0;
+      lines.forEach(l => {
+        const m = ctx.measureText(l).width;
+        if (m > maxTextWidth) maxTextWidth = m;
+      });
+
+      const boxW = maxTextWidth + padX * 2;
+      const boxH = lines.length * lineHeight + padY * 1.6;
+      const boxX = Math.round(srcW * 0.035);
+      const boxY = srcH - boxH - Math.round(srcH * 0.035);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+      drawRoundRect(ctx, boxX, boxY, boxW, boxH, 12);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textBaseline = 'top';
+      lines.forEach((line, i) => {
+        ctx.fillText(line, boxX + padX, boxY + padY + i * lineHeight);
+      });
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const fileJam = formatJam(jamInput.value).replace('.', '');
+      const pClean = (labelP.value.trim() || 'Input').replace(/\s+/g, '_');
+      const uClean = (labelU.value.trim() || 'U').replace(/\s+/g, '_');
+      const fileName = `${pClean}_${uClean}_${fileJam}.jpg`;
+
+      galleryCard.style.display = 'block';
+      const item = document.createElement('div');
+      item.className = 'shot';
+      item.innerHTML = `
+        <img src="${dataUrl}" alt="${fileName}" />
+        <div class="shot-info">
+          <div class="shot-title">${fileName}</div>
+          <div class="shot-meta">${lines.join('\n')}</div>
+          <a class="btn-dl" href="${dataUrl}" download="${fileName}">Download JPG</a>
+        </div>
+      `;
+      gallery.prepend(item);
+    }
+
+    async function startCamera() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'Kamera live tidak didukung di konteks ini. Pakai tombol cadangan di atas.';
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode },
+          audio: false
+        });
+        video.srcObject = stream;
+        statusEl.textContent = facingMode === 'environment'
+          ? 'Kamera belakang aktif'
+          : 'Kamera depan aktif';
+      } catch (err) {
+        statusEl.textContent = `Kamera live gagal (${err.name || 'Error'}). Pakai tombol cadangan atau buka lewat HTTPS.`;
+      }
+    }
+
+    switchBtn.addEventListener('click', () => {
+      facingMode = facingMode === 'environment' ? 'user' : 'environment';
+      startCamera();
+    });
+
+    captureBtn.addEventListener('click', () => {
+      if (!video.videoWidth) {
+        fallbackInput.click();
+        return;
+      }
+      saveStampedImage(video, video.videoWidth, video.videoHeight);
+    });
+
+    fallbackBtn.addEventListener('click', () => fallbackInput.click());
+
+    fallbackInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const img = new Image();
+      img.onload = () => {
+        saveStampedImage(img, img.width, img.height);
+        URL.revokeObjectURL(img.src);
+        fallbackInput.value = '';
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    renderTrays();
+    startCamera();
+  </script>
+</body>
+</html>
