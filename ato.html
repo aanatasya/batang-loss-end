@@ -41,9 +41,17 @@
       padding: 12px;
     }
 
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     h1 {
       font-size: 1.05rem;
-      margin: 0 0 10px 0;
+      margin: 0;
       color: var(--accent-dark);
     }
 
@@ -117,6 +125,15 @@
       padding: 9px 11px;
       border-radius: 8px;
       font-size: 0.85rem;
+    }
+
+    .btn-clear-all {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
     }
 
     .camera-box {
@@ -204,6 +221,7 @@
       font-weight: 700;
       font-size: 0.88rem;
       margin-bottom: 4px;
+      word-break: break-word;
     }
 
     .shot-meta {
@@ -212,12 +230,27 @@
       white-space: pre-line;
     }
 
+    .shot-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
     .btn-dl {
       display: inline-block;
-      margin-top: 6px;
       background: var(--accent);
       color: #fff;
       text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    .btn-del-shot {
+      background: #fee2e2;
+      color: #b91c1c;
       font-size: 0.78rem;
       font-weight: 600;
       padding: 5px 10px;
@@ -228,14 +261,16 @@
 <body>
   <div class="app">
     <div class="card">
-      <h1>Keterangan Foto</h1>
+      <div class="card-header">
+        <h1>Keterangan Foto</h1>
+      </div>
       <div class="row-3">
         <div>
           <label for="labelP">Input</label>
           <input id="labelP" type="text" value="P1" />
         </div>
         <div>
-          <label for="labelU">Input</label>
+          <label for="labelU">Kode U (Tetap)</label>
           <input id="labelU" type="text" value="U1" />
         </div>
         <div>
@@ -268,7 +303,10 @@
     </div>
 
     <div class="card" id="galleryCard" style="display:none;">
-      <h1>Hasil Foto</h1>
+      <div class="card-header">
+        <h1 id="galleryTitle">Hasil Foto</h1>
+        <button type="button" class="btn btn-clear-all" id="clearAllBtn">Hapus Semua</button>
+      </div>
       <div class="gallery" id="gallery"></div>
     </div>
   </div>
@@ -290,6 +328,8 @@
     const fallbackBtn = document.getElementById('fallbackBtn');
     const statusEl = document.getElementById('status');
     const galleryCard = document.getElementById('galleryCard');
+    const galleryTitle = document.getElementById('galleryTitle');
+    const clearAllBtn = document.getElementById('clearAllBtn');
     const gallery = document.getElementById('gallery');
 
     let facingMode = 'environment';
@@ -298,6 +338,12 @@
       { name: 'Tray 1', btg: 2 },
       { name: 'Tray 2', btg: 4 }
     ];
+
+    function syncGalleryUI() {
+      const count = gallery.children.length;
+      galleryTitle.textContent = `Hasil Foto (${count})`;
+      galleryCard.style.display = count > 0 ? 'block' : 'none';
+    }
 
     function formatJam(val) {
       return val ? val.replace(':', '.') : '00.00';
@@ -417,9 +463,9 @@
       const fileJam = formatJam(jamInput.value).replace('.', '');
       const pClean = (labelP.value.trim() || 'Input').replace(/\s+/g, '_');
       const uClean = (labelU.value.trim() || 'U').replace(/\s+/g, '_');
-      const fileName = `${pClean}_${uClean}_${fileJam}.jpg`;
+      const stampTag = Date.now().toString().slice(-4);
+      const fileName = `${pClean}_${uClean}_${fileJam}_${stampTag}.jpg`;
 
-      galleryCard.style.display = 'block';
       const item = document.createElement('div');
       item.className = 'shot';
       item.innerHTML = `
@@ -427,11 +473,31 @@
         <div class="shot-info">
           <div class="shot-title">${fileName}</div>
           <div class="shot-meta">${lines.join('\n')}</div>
-          <a class="btn-dl" href="${dataUrl}" download="${fileName}">Download JPG</a>
+          <div class="shot-actions">
+            <a class="btn-dl" href="${dataUrl}" download="${fileName}">Download JPG</a>
+            <button type="button" class="btn btn-del-shot">Hapus</button>
+          </div>
         </div>
       `;
       gallery.prepend(item);
+      syncGalleryUI();
     }
+
+    gallery.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('.btn-del-shot');
+      if (!delBtn) return;
+      const shot = delBtn.closest('.shot');
+      if (shot) shot.remove();
+      syncGalleryUI();
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+      if (gallery.children.length === 0) return;
+      if (confirm('Hapus semua hasil foto di daftar ini?')) {
+        gallery.innerHTML = '';
+        syncGalleryUI();
+      }
+    });
 
     async function startCamera() {
       if (stream) {
